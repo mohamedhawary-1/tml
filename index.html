@@ -69,6 +69,9 @@
   .primary.is-empty{background:rgba(255,255,255,.06);color:#B9C7D5;box-shadow:none;border:1px dashed rgba(147,164,182,.45)}
   .ghost{background:rgba(255,255,255,.04);color:var(--text);border:1px solid rgba(147,164,182,.35)}
   .ghost svg{width:15px;height:15px;opacity:.75}
+  .install{margin-top:14px;background:rgba(242,177,60,.12);color:var(--gold);border:1px solid rgba(242,177,60,.45)}
+  .install[hidden]{display:none}
+  .install-note{font-size:12px;line-height:1.85;color:#7F90A2}
   .note{margin:22px 4px 0;font-size:13px;line-height:1.9;color:var(--muted)}
   .note b{color:#C9D6E4;font-weight:600}
 </style>
@@ -92,6 +95,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
     </a>
   </div>
+
+  <button type="button" class="btn install" id="install-app" hidden>
+    ثبّت التطبيق على الشاشة
+  </button>
+  <p class="note install-note" id="install-hint" hidden>
+    لو الزرار مش ظاهر: من قائمة كروم ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».
+  </p>
 
   <p class="note">
     زر <b>«كلّمني»</b> بيفتح شات Instinct.
@@ -158,6 +168,36 @@
   });
 
   paint();
+
+  var installBtn = document.getElementById('install-app');
+  var installHint = document.getElementById('install-hint');
+  var deferredPrompt = null;
+
+  function hideInstall() {
+    installBtn.hidden = true;
+    installHint.hidden = true;
+  }
+  function showInstall() {
+    installBtn.hidden = false;
+    installHint.hidden = false;
+  }
+
+  var standalone = false;
+  try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+
+  if (!standalone) {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstall();
+    });
+    window.addEventListener('appinstalled', hideInstall);
+    installBtn.addEventListener('click', function () {
+      if (!deferredPrompt) { showInstall(); return; }
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; hideInstall(); });
+    });
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
