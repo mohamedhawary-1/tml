@@ -1,5 +1,5 @@
 /* Caches the app shell only: this page, its manifest and its icons. Nothing else. */
-const CACHE = 'tml-shell-v7';
+const CACHE = 'tml-shell-v8';
 const SHELL = [
   './',
   './index.html',
