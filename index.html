@@ -101,6 +101,7 @@
 <script>
 (function () {
   var KEY = 'tml.dash';
+  var DEFAULT_LINK = 'https://mohamedhawary-1.github.io/q7m-mr-8x2/';
   var input = document.getElementById('dash-link');
   var label = document.getElementById('link-label');
   var hint = document.getElementById('hint');
@@ -113,7 +114,10 @@
     return v;
   }
   function stored() {
-    try { return clean(localStorage.getItem(KEY)); } catch (e) { return ''; }
+    var v = '';
+    try { v = clean(localStorage.getItem(KEY)); } catch (e) { v = ''; }
+    if (!v || /files\.instinct\.com/i.test(v)) v = DEFAULT_LINK;
+    return v;
   }
   function save(v) {
     try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {}
@@ -134,6 +138,7 @@
   }
 
   input.value = stored();
+  save(input.value);
 
   input.addEventListener('input', function () {
     save(clean(input.value));
