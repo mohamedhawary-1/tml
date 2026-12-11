@@ -1,5 +1,6 @@
-/* Caches the app shell only: this page, its manifest and its icons. Nothing else. */
-const CACHE = 'tml-shell-v8';
+/* Caches the app shell only: this page, its manifest and its icons. Nothing else.
+   Page loads always try the network first, so a new version shows up on the next visit. */
+const CACHE = 'tml-shell-v9';
 const SHELL = [
   './',
   './index.html',
@@ -27,6 +28,24 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/tml/') || url.pathname.endsWith('/tml/index.html');
+  if (isPage) {
+    e.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        if (fresh && fresh.ok) {
+          const copy = fresh.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return fresh;
+      } catch (err) {
+        const hit = (await caches.match(req)) || (await caches.match('./index.html'));
+        return hit || Response.error();
+      }
+    })());
+    return;
+  }
 
   e.respondWith(
     caches.match(req).then((hit) => {
